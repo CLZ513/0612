@@ -1,0 +1,75 @@
+/* 自助旅遊流浪感的大地大地色調 */
+.APP背景 { 
+    background-color: #f5f4f0; 
+}
+
+/* 各個旅遊預算比例條的莫蘭迪大地色配比 */
+.進度條顏色-0 { background-color: #c0a080; } /* 住宿 - 淺褐 */
+.進度條顏色-1 { background-color: #dd8877; } /* 美食 - 磚紅 */
+.進度條顏色-2 { background-color: #779988; } /* 交通 - 鼠尾草綠 */
+.進度條顏色-3 { background-color: #6688aa; } /* 門票 - 藍灰 */
+.進度條顏色-4 { background-color: #dcb35c; } /* 自訂 - 芥末黃 */
+.進度條顏色-5 { background-color: #888888; } /* 自訂 - 灰 */
+
+/* 客製化預算拖拉滑桿的圓紐樣式 */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #44403c;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* --- 台灣景點卡片翻轉樣式 --- */
+.card-container {
+    perspective: 1000px; /* 建立 3D 視角 */
+    cursor: pointer;
+    /* Tailwind 提供的 border, shadow, rounded, hover 效果已經應用在此容器上 */
+    /* 確保容器有高度，以便內部卡片能填滿 */
+    height: 100%; /* 讓卡片填滿網格單元格的高度 */
+    position: relative; /* 為內部絕對定位的元素提供參考 */
+}
+
+.card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s; /* 翻轉動畫時間 */
+    transform-style: preserve-3d; /* 啟用 3D 變換 */
+}
+
+.card.is-flipped {
+    transform: rotateY(180deg); /* 翻轉 180 度 */
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden; /* 隱藏背面，直到翻轉 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* 垂直居中內容 */
+    align-items: center; /* 水平居中內容 */
+    background-color: white; /* 確保卡片面有背景色 */
+    border-radius: inherit; /* 繼承父容器的圓角 */
+    box-sizing: border-box; /* 確保 padding 不會撐大元素 */
+}
+
+.card-front {
+    z-index: 2; /* 確保正面在未翻轉時在上方 */
+    transform: rotateY(0deg);
+}
+
+.card-back {
+    transform: rotateY(180deg); /* 背面初始旋轉 180 度，使其不可見 */
+    text-align: left; /* 調整背面文字對齊 */
+    padding: 1rem; /* 為背面內容添加內邊距 */
+    justify-content: flex-start; /* 讓背面內容從頂部開始 */
+    align-items: flex-start; /* 讓背面內容從左側開始 */
+}

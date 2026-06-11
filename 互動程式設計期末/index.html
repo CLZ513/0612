@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背包客流浪指南：旅遊預算行程調配器</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="APP背景 min-h-screen text-gray-800 antialiased font-sans">
+
+    <div id="旅遊應用程式" class="w-full bg-white shadow-xl overflow-hidden min-h-screen flex flex-col md:flex-row">
+        
+        <nav class="w-full md:w-64 bg-stone-900 text-stone-300 p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-stone-950">
+            <div>
+                <div class="mb-8 pb-4 border-b border-stone-800">
+                    <h1 class="text-lg font-black tracking-tight text-white flex items-center gap-2">
+                        🎒 旅人調配器 <span class="text-[10px] bg-amber-500 text-stone-950 px-1.5 py-0.5 rounded font-bold">v1.0</span>
+                    </h1>
+                    <p class="text-[10px] text-stone-500 font-bold tracking-wider uppercase mt-1">Travel Budget & Time Plan</p>
+                </div>
+
+                <div class="space-y-1.5">
+                    <button @click="目前頁面 = '預算行程'" 
+                            :class="目前頁面 === '預算行程' ? 'bg-amber-500 text-stone-950 font-black shadow-md' : 'hover:bg-stone-800 text-stone-400 hover:text-stone-200'" 
+                            class="w-full text-left px-4 py-3 rounded-xl text-xs flex items-center gap-3 transition cursor-pointer">
+                        <span class="text-base">📐</span> 預算與行程分配
+                    </button>
+
+                    <button @click="目前頁面 = '旅程小工具'" 
+                            :class="目前頁面 === '旅程小工具' ? 'bg-amber-500 text-stone-950 font-black shadow-md' : 'hover:bg-stone-800 text-stone-400 hover:text-stone-200'" 
+                            class="w-full text-left px-4 py-3 rounded-xl text-xs flex items-center gap-3 transition cursor-pointer">
+                        <span class="text-base">🎲</span> 旅程互動小工具
+                    </button>
+
+                    <button @click="目前頁面 = '備忘清單'" 
+                            :class="目前頁面 === '備忘清單' ? 'bg-amber-500 text-stone-950 font-black shadow-md' : 'hover:bg-stone-800 text-stone-400 hover:text-stone-200'" 
+                            class="w-full text-left px-4 py-3 rounded-xl text-xs flex items-center gap-3 transition cursor-pointer">
+                        <span class="text-base">📋</span> 隨身備忘與導出
+                    </button>
+
+                    <button @click="目前頁面 = '台灣介紹'" 
+                            :class="目前頁面 === '台灣介紹' ? 'bg-amber-500 text-stone-950 font-black shadow-md' : 'hover:bg-stone-800 text-stone-400 hover:text-stone-200'" 
+                            class="w-full text-left px-4 py-3 rounded-xl text-xs flex items-center gap-3 transition cursor-pointer">
+                        <span class="text-base">🇹🇼</span> 台灣景點探索
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-stone-800 text-[10px] text-stone-500 font-medium hidden md:block">
+                🌅 旅行，是為了找到自己。
+            </div>
+        </nav>
+
+        <main class="flex-1 p-6 md:p-8 bg-stone-50/50">
+
+            <section v-if="項目目前頁面 === '預算行程' || 目前頁面 === '預算行程'" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
+                    <div>
+                        <h2 class="text-xl font-black text-stone-800">📐 旅程支出與規劃大師</h2>
+                        <p class="text-xs text-stone-400">拉動滑桿，動態調配這趟旅行的各項支出預算</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-stone-600">
+                        <div>
+                            旅程目的地：<input type="text" v-model="旅遊主題" class="border border-stone-200 px-3 py-1.5 rounded-lg text-stone-800 bg-white w-36 font-semibold">
+                        </div>
+                        <div>
+                            單日預算上限：<input type="number" v-model.number="單日預算上限" class="border border-stone-200 px-2 py-1.5 rounded-lg text-stone-800 bg-white w-20 text-center font-semibold"> 元
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                    <div class="flex justify-between items-end mb-3">
+                        <div class="text-2xl font-black text-stone-800">
+                            ${{ 目前累計預算 }} <span class="text-xs font-medium text-stone-400">/ ${{ 單日預算上限 }} 元</span>
+                        </div>
+                        <span v-if="目前累計預算 === 單日預算上限" class="text-[11px] font-bold px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md border border-emerald-200">
+                            💯 分毫不差！預算大師
+                        </span>
+                        <span v-else-if="目前累計預算 > 單日預算上限" class="text-[11px] font-bold px-2.5 py-1 bg-rose-100 text-rose-800 rounded-md border border-rose-200 animate-pulse">
+                            ⚠️ 預算破表！請省點花
+                        </span>
+                        <span v-else class="text-[11px] font-bold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-md border border-amber-200">
+                            💰 還剩 ${{ 單日預算上限 - 目前累計預算 }} 元可用空間
+                        </span>
+                    </div>
+
+                    <div class="w-full h-4 bg-stone-100 rounded-full flex overflow-hidden shadow-inner border border-stone-200/40">
+                        <div v-for="(花費, index) in 旅遊花費清單" :key="花費.id"
+                             :style="{ width: (花費.金額 / 單日預算上限) * 100 + '%' }"
+                             :class="['h-full transition-all duration-300', '進度條顏色-' + index]">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div v-for="(花費, index) in 旅遊花費清單" :key="花費.id"
+                         class="p-4 bg-white rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between relative overflow-hidden">
+                        <div :class="['absolute left-0 top-0 bottom-0 w-1.5', '進度條顏色-' + index]"></div>
+                        
+                        <div class="flex justify-between items-center mb-3 pl-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm">{{ 花費.圖標 }}</span>
+                                <h4 class="font-bold text-stone-800 text-xs">{{ 花費.項目名稱 }}</h4>
+                            </div>
+                            <button @click="移除花費項目(花費.id)" class="text-[10px] font-bold text-stone-400 hover:text-rose-600 transition cursor-pointer">
+                                移除
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center gap-3 pl-2">
+                            <input type="range" min="0" max="5000" step="50" v-model.number="花費.金額" class="flex-1 h-1.5 bg-stone-100 rounded-lg appearance-none cursor-pointer">
+                            <span class="text-[11px] font-black text-stone-600 w-16 text-right">${{ 花費.金額 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" v-model="新項目名稱" placeholder="輸入新分類名稱 (如：門票、伴手禮)" class="flex-1 border-2 border-dashed border-stone-300 hover:border-amber-500 focus:border-amber-500 px-4 py-3 rounded-2xl text-xs transition bg-white outline-none">
+                    <button @click="新增自訂花費" class="bg-amber-500 hover:bg-amber-600 text-stone-950 font-black px-6 py-3 rounded-2xl text-xs transition cursor-pointer shadow-xs whitespace-nowrap">
+                        ➕ 增加分類
+                    </button>
+                </div>
+            </section>
+
+            <section v-if="目前頁面 === '旅程小工具'" class="space-y-6">
+                <div>
+                    <h2 class="text-xl font-black text-stone-800">🎲 旅人隨身現場小工具</h2>
+                    <p class="text-xs text-stone-400">專為人在旅途中設計的隨機抉擇與景點留白計時器</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-xs p-5 border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-stone-400 mb-2">🎯 下一個去哪 / 晚餐吃哪攤？</div>
+                            <div class="bg-amber-50 border border-amber-100 rounded-xl p-5 text-center min-h-[96px] flex flex-col justify-center items-center">
+                                <span class="text-[10px] text-amber-600 font-bold tracking-wider mb-1">🎲 命運指引的下一站</span>
+                                <strong class="text-2xl text-stone-950 font-black tracking-wide">{{ 隨機抽中的目的地 || '❓ 搖號抉擇' }}</strong>
+                            </div>
+                        </div>
+                        <div class="space-y-3 mt-4">
+                            <button @click="一鍵抽景點餐廳" class="w-full bg-amber-500 hover:bg-amber-600 text-stone-950 font-black py-2.5 rounded-lg text-xs transition cursor-pointer shadow-xs">
+                                🎲 幫我隨機抽一個地方
+                            </button>
+                            <div>
+                                <label class="text-[10px] text-stone-400 font-bold block mb-1">我的候選口袋名單：</label>
+                                <input type="text" v-model="候選名單字串" class="w-full border border-stone-200 px-3 py-1.5 rounded-lg text-xs bg-stone-50 text-stone-600 font-semibold focus:bg-white transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-xs p-5 border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-stone-400 mb-3 flex items-center gap-1">⏱️ 快速設定停留倒數（分鐘）：</div>
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                <button @click="啟動快速計時(15, '下午茶/拍照')" class="text-[10px] font-bold px-2.5 py-1.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg transition cursor-pointer text-stone-600">📸 拍照留白 (15m)</button>
+                                <button @click="啟動快速計時(40, '網美咖啡廳')" class="text-[10px] font-bold px-2.5 py-1.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg transition cursor-pointer text-stone-600">☕ 咖啡放空 (40m)</button>
+                                <button @click="啟動快速計時(60, '逛街血拼')" class="text-[10px] font-bold px-2.5 py-1.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg transition cursor-pointer text-stone-600">🛍️ 逛街購物 (60m)</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-stone-900 rounded-xl p-5 text-center my-4 border border-stone-950 shadow-inner">
+                            <div class="text-[10px] text-amber-400/70 font-mono tracking-wider mb-1">
+                                {{ 計時當前項目 ? '旅程計時中：' + 計時當前項目 : '暫無計時任務' }}
+                            </div>
+                            <div class="text-4xl font-mono font-black text-amber-400 tracking-widest py-2">
+                                {{ 格式化時間 }}
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button @click="切換計時狀態" :class="計時器正在執行 ? 'bg-amber-600 hover:bg-amber-700' : 'bg-stone-800 hover:bg-stone-900'" class="flex-1 text-white font-bold py-2 rounded-lg text-xs transition cursor-pointer shadow-xs">
+                                {{ 計時器正在執行 ? '⏸️ 暫停' : '▶️ 開始倒數' }}
+                            </button>
+                            <button @click="重設計時器" class="bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold px-4 py-2 rounded-lg text-xs transition cursor-pointer border border-stone-200">
+                                重設
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="目前頁面 === '備忘清單'" class="space-y-6">
+                <div>
+                    <h2 class="text-xl font-black text-stone-800">📋 隨身行李與行程備忘錄</h2>
+                    <p class="text-xs text-stone-400">寫下那些絕對不能忘記帶的隨身物品、車票時間，並打包導出</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-xs space-y-4">
+                    <div>
+                        <label class="text-xs font-bold text-stone-500 block mb-2">🎒 行李清單與注意事項：</label>
+                        <textarea v-model="行李備忘錄文字" placeholder="例如：\n1. 身份證、健保卡、防曬乳\n2. 預約下午兩點的租車\n3. 相機腳架、充電線..." class="w-full h-40 border border-stone-200 p-3 rounded-xl text-xs bg-stone-50 focus:bg-white transition text-stone-700 leading-relaxed resize-none"></textarea>
+                    </div>
+                    <button @click="一鍵複製旅程計畫" class="w-full bg-stone-900 hover:bg-black text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow-xs flex items-center justify-center gap-1">
+                        💾 打包複製我的完整旅遊計畫
+                    </button>
+                </div>
+            </section>
+
+            <section v-if="目前頁面 === '台灣介紹'" class="space-y-6">
+                <div>
+                    <h2 class="text-xl font-black text-stone-800">🇹🇼 探索台灣：寶島之美</h2>
+                    <p class="text-xs text-stone-400">精選台灣熱門旅遊目的地，感受不同的城市魅力與自然奇景</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div v-for="景點 in 台灣景點列表" :key="景點.id" 
+                         class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md transition-all hover:-translate-y-1 group">
+                        <div class="h-32 bg-stone-100 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
+                            {{ 景點.圖片 }}
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-stone-800 text-sm">{{ 景點.名稱 }}</h3>
+                                <span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">{{ 景點.標籤 }}</span>
+                            </div>
+                            <p class="text-[11px] text-stone-500 leading-relaxed">{{ 景點.描述 }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
